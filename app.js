@@ -335,3 +335,25 @@ initStore();
   };
   safeInitStore();
 })();
+
+(function realPaymentLogosPatch() {
+  const _origEnhance = typeof enhanceCheckoutUI === "function" ? enhanceCheckoutUI : null;
+  if (!_origEnhance) return;
+  window.enhanceCheckoutUI = function enhancedPaymentLogosUI() {
+    _origEnhance();
+    const iconsMap = {
+      "Pix": `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 3l4.5 4.5-2.2 2.2-2.3-2.3-2.3 2.3-2.2-2.2L12 3z"/><path d="M12 21l-4.5-4.5 2.2-2.2 2.3 2.3 2.3-2.3 2.2 2.2L12 21z"/><path d="M3 12l4.5-4.5 2.2 2.2-2.3 2.3 2.3 2.3-2.2 2.2L3 12z"/><path d="M21 12l-4.5 4.5-2.2-2.2 2.3-2.3-2.3-2.3 2.2-2.2L21 12z"/></svg>`,
+      "Cartao de Credito": `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="16.5" cy="15" r="1.5"/></svg>`,
+      "Cartao de Debito": `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4"/></svg>`,
+      "Dinheiro": `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>`
+    };
+    document.querySelectorAll("#payment-cards-grid .payment-pill-btn").forEach((btn) => {
+      const val = btn.getAttribute("data-pay");
+      const iconBox = btn.querySelector(".payment-pill-icon");
+      if (val && iconBox && iconsMap[val]) {
+        iconBox.innerHTML = iconsMap[val];
+      }
+    });
+  };
+  enhancedPaymentLogosUI();
+})();
