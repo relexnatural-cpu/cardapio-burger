@@ -1,0 +1,235 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding-bottom: 7rem;
+  background-color: #0a0a0a;
+  color: #f5f5f5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #09090b;
+  border-top: 1px solid #27272a;
+  border-radius: 1.5rem 1.5rem 0 0;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+  .modal-card {
+    border: 1px solid #27272a;
+    border-radius: 1.5rem;
+  }
+}
+
+.modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 1rem;
+  border-top: 1px solid #27272a;
+  background-color: #09090b;
+}
+
+.field-input {
+  width: 100%;
+  background-color: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  color: #ffffff;
+}
+
+.field-input::placeholder {
+  color: #71717a;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: #f59e0b;
+}
+
+.btn-primary {
+  background-color: #f59e0b;
+  color: #09090b;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #d97706;
+}
+
+.btn-whatsapp {
+  width: 100%;
+  background-color: #10b981;
+  color: #09090b;
+  font-weight: 800;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: none;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.btn-whatsapp:hover {
+  background-color: #059669;
+}
+
+.choice-btn {
+  padding: 0.7rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid #27272a;
+  background-color: #18181b;
+  color: #a1a1aa;
+  cursor: pointer;
+}
+
+.choice-btn.is-active {
+  border-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.site-footer {
+  max-width: 32rem;
+  margin: 2.5rem auto 1.5rem;
+  padding: 1.5rem 1rem 0;
+  border-top: 1px solid #1f1f23;
+  text-align: center;
+}
+
+.social-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.social-btn:active {
+  transform: scale(0.98);
+}
+
+.social-btn--whatsapp {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #09090b;
+  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.35);
+}
+
+.social-btn--instagram {
+  background: linear-gradient(135deg, #27272a 0%, #18181b 100%);
+  color: #f4f4f5;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.social-btn--instagram:hover {
+  border-color: #f59e0b;
+}
+
+.footer-copy {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #71717a;
+}
+
+.footer-copy strong {
+  color: #a1a1aa;
+  font-weight: 700;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.social-icon-btn {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #141417;
+  color: #f59e0b;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.35);
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.social-icon-btn:hover,
+.social-icon-btn:focus-visible {
+  background-color: #f59e0b;
+  color: #09090b;
+  border-color: #fbbf24;
+  outline: none;
+}
+
+.social-icon-btn:active {
+  transform: scale(0.95);
+}

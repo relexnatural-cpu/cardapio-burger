@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brava Burger | Cardapio Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="relative">
+    <div class="h-48 w-full overflow-hidden relative">
+      <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=80" alt="Capa Hamburgueria" class="w-full h-full object-cover brightness-50" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent"></div>
+    </div>
+
+    <div class="max-w-lg mx-auto px-4 -mt-12 relative z-10">
+      <div class="flex items-end gap-4">
+        <div class="w-20 h-20 rounded-2xl bg-zinc-900 border-2 border-amber-500 flex items-center justify-center shadow-xl shrink-0">
+          <span class="text-3xl">&#127828;</span>
+        </div>
+        <div class="pb-1">
+          <h1 id="store-name" class="text-2xl font-black tracking-tight text-white">Brava Burger</h1>
+          <div class="flex items-center gap-2 text-xs text-zinc-400 mt-0.5">
+            <span id="store-status" class="inline-flex items-center gap-1 font-semibold text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Aberto agora
+            </span>
+            <span>&#8226;</span>
+            <span>35-50 min</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center bg-zinc-900/90 border border-zinc-800 rounded-xl p-2.5 text-xs">
+        <div><p class="text-zinc-400">Entrega</p><p id="info-fee" class="font-bold text-white">R$ 6,00</p></div>
+        <div class="border-x border-zinc-800"><p class="text-zinc-400">Pedido Min.</p><p id="info-min" class="font-bold text-white">R$ 20,00</p></div>
+        <div><p class="text-zinc-400">Avaliacao</p><p class="font-bold text-amber-400">&#9733; 4.9</p></div>
+      </div>
+
+      <div class="mt-3">
+        <input id="search-input" type="text" oninput="handleSearch()" placeholder="Buscar hamburguer, combo ou bebida..." class="field-input" />
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky top-0 z-20 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-zinc-900 mt-3">
+    <div id="category-tabs" class="max-w-lg mx-auto px-4 py-3 flex gap-2 overflow-x-auto no-scrollbar"></div>
+  </nav>
+
+  <main class="max-w-lg mx-auto px-4 mt-5 space-y-8" id="menu-container"></main>
+
+  <footer class="site-footer">
+    <div class="social-row">
+      <a id="footer-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp" class="social-icon-btn">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"></path>
+          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"></path>
+        </svg>
+      </a>
+      <a id="footer-instagram-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="social-icon-btn">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      </a>
+    </div>
+    <p id="footer-rights" class="footer-copy">
+      &copy; 2026 <strong>Brava Burger</strong>. Todos os direitos reservados.
+    </p>
+  </footer>
+
+
+  <div id="cart-bar" class="fixed bottom-0 left-0 right-0 z-30 p-4 bg-gradient-to-t from-black via-black/95 to-transparent hidden">
+    <button type="button" onclick="openCartModal()" class="btn-primary max-w-lg mx-auto w-full py-4 px-5 rounded-2xl shadow-lg flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span id="cart-count" class="bg-black text-amber-400 text-xs font-black w-7 h-7 rounded-lg flex items-center justify-center">0</span>
+        <span class="text-sm uppercase tracking-wide">Ver meu pedido</span>
+      </div>
+      <span id="cart-total-bar" class="text-base font-black">R$ 0,00</span>
+    </button>
+  </div>
+
+  <div id="product-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="relative h-56 shrink-0">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <button type="button" onclick="closeProductModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/75 text-white flex items-center justify-center font-bold border border-white/15">&#10005;</button>
+      </div>
+      <div class="modal-body space-y-5">
+        <div>
+          <h2 id="modal-title" class="text-xl font-black text-white"></h2>
+          <p id="modal-desc" class="text-sm text-zinc-400 mt-1 leading-relaxed"></p>
+          <p id="modal-price" class="text-lg font-extrabold text-amber-400 mt-2"></p>
+        </div>
+
+        <div id="modal-doneness-section" class="space-y-2 hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Ponto da carne</h3>
+          <div id="modal-doneness-list" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="modal-addons-section" class="space-y-2.5 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Turbinar seu burger</h3>
+            <span class="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded-full">Opcional</span>
+          </div>
+          <div id="modal-addons-list" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">Alguma observacao?</h3>
+          <textarea id="modal-obs" rows="2" placeholder="Ex: sem cebola, maionese a parte..." class="field-input"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer flex items-center gap-3">
+        <div class="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl h-12">
+          <button type="button" onclick="changeModalQty(-1)" class="w-10 h-full text-lg font-bold text-zinc-300">&#8722;</button>
+          <span id="modal-qty" class="w-8 text-center font-bold text-white">1</span>
+          <button type="button" onclick="changeModalQty(1)" class="w-10 h-full text-lg font-bold text-amber-400">+</button>
+        </div>
+        <button type="button" onclick="addToCart()" class="btn-primary flex-1 h-12 rounded-xl flex items-center justify-between px-4 text-sm">
+          <span>Adicionar</span>
+          <span id="modal-btn-total">R$ 0,00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cart-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="p-5 border-b border-zinc-800 flex items-center justify-between">
+        <h2 class="text-lg font-black text-white">Finalizar Pedido</h2>
+        <button type="button" onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-zinc-900 text-zinc-300 flex items-center justify-center font-bold">&#10005;</button>
+      </div>
+
+      <div class="modal-body space-y-5">
+        <div id="cart-items-list" class="space-y-3"></div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Como deseja receber?</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-delivery" onclick="setDeliveryType('delivery')" class="choice-btn">Entrega</button>
+            <button type="button" id="btn-pickup" onclick="setDeliveryType('pickup')" class="choice-btn">Retirar no local</button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <input id="cust-name" type="text" placeholder="Seu nome *" class="field-input" />
+          <div id="address-fields" class="space-y-3">
+            <input id="cust-address" type="text" placeholder="Rua, numero e bairro *" class="field-input" />
+            <input id="cust-ref" type="text" placeholder="Complemento / Ponto de referencia" class="field-input" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Cupom de desconto</h3>
+          <div class="flex gap-2">
+            <input id="coupon-input" type="text" placeholder="Ex: BRAVA10" class="field-input flex-1 uppercase" />
+            <button type="button" onclick="applyCoupon()" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-amber-400 font-bold text-xs uppercase">Aplicar</button>
+          </div>
+          <p id="coupon-msg" class="text-xs hidden"></p>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Forma de pagamento</h3>
+          <select id="cust-payment" onchange="toggleChangeField()" class="field-input">
+            <option value="Pix">Pix</option>
+            <option value="Cartao de Credito">Cartao de Credito (maquininha)</option>
+            <option value="Cartao de Debito">Cartao de Debito (maquininha)</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+          <input id="cust-change" type="text" placeholder="Troco para quanto? (opcional)" class="field-input hidden" />
+        </div>
+
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-2 text-sm">
+          <div class="flex justify-between text-zinc-400"><span>Subtotal</span><span id="summary-subtotal">R$ 0,00</span></div>
+          <div id="discount-line" class="justify-between text-emerald-400 hidden"><span>Desconto (<span id="summary-coupon"></span>)</span><span id="summary-discount">- R$ 0,00</span></div>
+          <div class="flex justify-between text-zinc-400"><span>Taxa de entrega</span><span id="summary-fee">R$ 6,00</span></div>
+          <div class="flex justify-between text-white font-black text-base pt-2 border-t border-zinc-800"><span>Total</span><span id="summary-total" class="text-amber-400">R$ 0,00</span></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="sendWhatsAppOrder()" class="btn-whatsapp">Enviar pedido no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
