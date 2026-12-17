@@ -11,16 +11,30 @@ const MENU = [
   { id: "artesanais", title: "Artesanais da Casa", items: [
     { id: 1, name: "Brava Clássico", desc: "Blend 160g na brasa, queijo prato, alface, tomate e maionese da casa no pão brioche.", price: 26.90, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true },
     { id: 2, name: "Cheddar Melt Bacon", desc: "Blend 160g, duplo cheddar cremoso, bacon artesanal e cebola caramelizada no pão australiano.", price: 32.90, img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true },
-    { id: 3, name: "Smash Duplo Supreme", desc: "Dois smash burgers 90g, queijo americano, picles, cebola roxa e molho especial.", price: 29.90, img: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false }
+    { id: 3, name: "Smash Duplo Supreme", desc: "Dois smash burgers 90g, queijo americano, picles, cebola roxa e molho especial.", price: 29.90, img: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false },
+    { id: 7, name: "Brava Gorgonzola", desc: "Blend 180g na brasa, creme de gorgonzola e cebola caramelizada no pão australiano.", price: 35.90, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true },
+    { id: 8, name: "Frango Crispy", desc: "Peito de frango empanado crocante, queijo, alface americana e maionese de limão no pão brioche.", price: 27.90, img: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false }
   ]},
   { id: "combos", title: "Combos", items: [
-    { id: 4, name: "Combo Brava Individual", desc: "1 Brava Clássico + Batata rústica individual + Refrigerante lata 350ml.", price: 39.90, img: "https://images.unsplash.com/photo-1610440042657-612c34d95e9f?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true }
+    { id: 4, name: "Combo Brava Individual", desc: "1 Brava Clássico + Batata rústica individual + Refrigerante lata 350ml.", price: 39.90, img: "https://images.unsplash.com/photo-1610440042657-612c34d95e9f?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true },
+    { id: 9, name: "Combo Casal Brava", desc: "2 Cheddar Melt Bacon + 1 Batata com Cheddar e Bacon grande + 2 refrigerantes lata 350ml.", price: 84.90, img: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: true }
   ]},
   { id: "porcoes", title: "Porções", items: [
-    { id: 5, name: "Batata com Cheddar e Bacon", desc: "Porcao de batata frita crocante com creme de cheddar e cubos de bacon.", price: 24.00, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false }
+    { id: 5, name: "Batata com Cheddar e Bacon", desc: "Porção de batata frita crocante com creme de cheddar e cubos de bacon.", price: 24.00, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false },
+    { id: 10, name: "Batata Frita Individual", desc: "Porção individual de batata frita crocante e sequinha.", price: 12.00, img: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false },
+    { id: 11, name: "Onion Rings (10 un.)", desc: "Dez anéis de cebola empanados e dourados na hora.", price: 18.00, img: "https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false },
+    { id: 12, name: "Nuggets (8 un.)", desc: "Oito nuggets crocantes acompanhados de molho barbecue.", price: 16.00, img: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=80", allowAddons: true, hasDoneness: false }
   ]},
   { id: "bebidas", title: "Bebidas", items: [
-    { id: 6, name: "Coca-Cola Lata 350ml", desc: "Bem gelada.", price: 6.00, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false }
+    { id: 6, name: "Coca-Cola Lata 350ml", desc: "Bem gelada.", price: 6.00, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false },
+    { id: 13, name: "Guaraná Antarctica Lata 350ml", desc: "Bem gelado.", price: 6.00, img: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false },
+    { id: 14, name: "Refrigerante 600ml", desc: "Coca-Cola, Guaraná ou Sprite bem gelados.", price: 9.00, img: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false },
+    { id: 15, name: "Suco Natural 500ml", desc: "Laranja ou limão espremido na hora.", price: 10.00, img: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false },
+    { id: 16, name: "Água Mineral 500ml", desc: "Com ou sem gás.", price: 4.00, img: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false }
+  ]},
+  { id: "sobremesas", title: "Sobremesas", items: [
+    { id: 17, name: "Milkshake 400ml", desc: "Sabores Ovomaltine, Chocolate ou Morango.", price: 18.00, img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false },
+    { id: 18, name: "Brownie com Sorvete", desc: "Brownie de chocolate quentinho com bola de sorvete de creme.", price: 16.00, img: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?auto=format&fit=crop&w=600&q=80", allowAddons: false, hasDoneness: false }
   ]}
 ];
 let cart = [], currentProduct = null, modalQty = 1, selectedAddons = new Set(), selectedDoneness = DONENESS_OPTIONS[0], deliveryType = "delivery", appliedCoupon = null;
