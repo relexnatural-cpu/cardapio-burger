@@ -469,3 +469,113 @@ function sendWhatsAppOrder() {
   window.open(whatsappUrl, "_blank");
 }
 initStore();
+
+(function enhanceCheckoutUI() {
+  if (document.getElementById("brava-checkout-polish-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "brava-checkout-polish-style";
+  style.textContent = `
+    #payment-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .payment-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      color: #e4e4e7;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .payment-pill-btn:hover {
+      border-color: #3f3f46;
+      background: #202024;
+    }
+    .payment-pill-btn.is-selected {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+      color: #fbbf24;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .payment-pill-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #27272a;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .payment-pill-btn.is-selected .payment-pill-icon {
+      background: #f59e0b;
+      color: #09090b;
+    }
+    #summary-box-polished {
+      background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%);
+      border: 1px solid #27272a;
+      border-radius: 18px;
+      padding: 16px;
+    }
+    #cart-modal .btn-whatsapp {
+      border-radius: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.35);
+    }
+  `;
+  document.head.appendChild(style);
+
+  const selectEl = document.getElementById("cust-payment");
+  if (!selectEl || document.getElementById("payment-cards-grid")) return;
+
+  selectEl.classList.add("hidden");
+
+  const optionsMeta = [
+    { value: "Pix", label: "Pix", icon: "⚡" },
+    { value: "Cartao de Credito", label: "Crédito", icon: "💳" },
+    { value: "Cartao de Debito", label: "Débito", icon: "🏧" },
+    { value: "Dinheiro", label: "Dinheiro", icon: "💵" }
+  ];
+
+  const grid = document.createElement("div");
+  grid.id = "payment-cards-grid";
+  grid.innerHTML = optionsMeta.map(opt => `
+    <button type="button" data-pay="${opt.value}" class="payment-pill-btn${selectEl.value === opt.value ? " is-selected" : ""}">
+      <span class="payment-pill-icon">${opt.icon}</span>
+      <span>${opt.label}</span>
+    </button>
+  `).join("");
+
+  grid.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".payment-pill-btn");
+    if (!btn) return;
+    const val = btn.getAttribute("data-pay");
+    selectEl.value = val;
+    grid.querySelectorAll(".payment-pill-btn").forEach(b => {
+      b.classList.toggle("is-selected", b.getAttribute("data-pay") === val);
+    });
+    if (typeof toggleChangeField === "function") toggleChangeField();
+  });
+
+  selectEl.insertAdjacentElement("afterend", grid);
+
+  const cartModalBody = document.querySelector("#cart-modal .modal-body");
+  if (cartModalBody) {
+    const boxes = cartModalBody.querySelectorAll(".bg-zinc-900.border.border-zinc-800.rounded-xl.p-4");
+    const summaryBox = boxes[boxes.length - 1];
+    if (summaryBox) summaryBox.id = "summary-box-polished";
+  }
+})();
