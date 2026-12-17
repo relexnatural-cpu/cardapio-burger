@@ -46,6 +46,51 @@ const PIX_STEPS = [
 const TRACK_STORAGE_KEY = "brava_burger_active_order";
 let cart = [], currentProduct = null, modalQty = 1, selectedAddons = new Set(), selectedDoneness = DONENESS_OPTIONS[0], deliveryType = "delivery", appliedCoupon = null, activeTrackedOrder = null, trackTimer = null;
 const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+function enhanceCheckoutUI() {
+  if (!document.getElementById("brava-checkout-polish-style")) {
+    const style = document.createElement("style");
+    style.id = "brava-checkout-polish-style";
+    style.textContent = `
+      #payment-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+      .payment-pill-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border-radius: 14px; background: #18181b; border: 1px solid #27272a; color: #e4e4e7; font-size: 12px; font-weight: 700; text-align: left; transition: all 0.16s ease; cursor: pointer; }
+      .payment-pill-btn:hover { border-color: #3f3f46; background: #202024; }
+      .payment-pill-btn.is-selected { background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; color: #fbbf24; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25); }
+      .payment-pill-icon { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #27272a; font-size: 13px; flex-shrink: 0; }
+      .payment-pill-btn.is-selected .payment-pill-icon { background: #f59e0b; color: #09090b; }
+      #summary-box-polished { background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%); border: 1px solid #27272a; border-radius: 18px; padding: 16px; }
+      #cart-modal .btn-whatsapp { border-radius: 16px; font-weight: 900; letter-spacing: 0.03em; box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.35); }
+    `;
+    document.head.appendChild(style);
+  }
+  const selectEl = document.getElementById("cust-payment");
+  if (selectEl && !document.getElementById("payment-cards-grid")) {
+    selectEl.classList.add("hidden");
+    const optionsMeta = [
+      { value: "Pix", label: "Pix", icon: "⚡" },
+      { value: "Cartao de Credito", label: "Crédito", icon: "💳" },
+      { value: "Cartao de Debito", label: "Débito", icon: "🏧" },
+      { value: "Dinheiro", label: "Dinheiro", icon: "💵" }
+    ];
+    const grid = document.createElement("div");
+    grid.id = "payment-cards-grid";
+    grid.innerHTML = optionsMeta.map(opt => `<button type="button" data-pay="${opt.value}" class="payment-pill-btn${selectEl.value === opt.value ? " is-selected" : ""}"><span class="payment-pill-icon">${opt.icon}</span><span>${opt.label}</span></button>`).join("");
+    grid.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".payment-pill-btn");
+      if (!btn) return;
+      const val = btn.getAttribute("data-pay");
+      selectEl.value = val;
+      grid.querySelectorAll(".payment-pill-btn").forEach(b => b.classList.toggle("is-selected", b.getAttribute("data-pay") === val));
+      toggleChangeField();
+    });
+    selectEl.insertAdjacentElement("afterend", grid);
+  }
+  const cartModalBody = document.querySelector("#cart-modal .modal-body");
+  if (cartModalBody) {
+    const boxes = cartModalBody.querySelectorAll(".bg-zinc-900.border.border-zinc-800.rounded-xl.p-4");
+    const summaryBox = boxes[boxes.length - 1];
+    if (summaryBox) summaryBox.id = "summary-box-polished";
+  }
+}
 function ensurePixTrackerUI() {
   if (document.getElementById("pix-tracker-modal")) return;
   const banner = document.createElement("div");
@@ -130,7 +175,7 @@ function reopenWhatsAppForOrder() {
   if (activeTrackedOrder && activeTrackedOrder.whatsappUrl) window.open(activeTrackedOrder.whatsappUrl, "_blank");
 }
 function initStore() {
-  ensurePixTrackerUI();
+  ensurePixTrackerUI(); enhanceCheckoutUI();
   document.getElementById("store-name").textContent = STORE.name;
   document.getElementById("info-fee").textContent = fmt(STORE.deliveryFee);
   document.getElementById("info-min").textContent = fmt(STORE.minOrder);
@@ -219,88 +264,6 @@ function renderCartItems() {
   const { subtotal, discount, fee, total } = getTotals();
   document.getElementById("summary-subtotal").textContent = fmt(subtotal);
   const dl = document.getElementById("discount-line");
-  if (discount > 0 && appliedCoupon) { dl.classList.remove("hidden"); dl.classList.add("flex"); document.getElementById("summary-coupon").textContent = appliedCoupon; document.getElementById("summary-discount
-cat << 'EOF' >> app.js
-function renderCategories() {
-  document.getElementById("category-tabs").innerHTML = MENU.map((c, i) => `<a href="#cat-${c.id}" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${i === 0 ? "bg-amber-500 text-black" : "bg-zinc-900 text-zinc-300 border border-zinc-800"}">${c.title}</a>`).join("");
-}
-function renderMenu(filter = "") {
-  const q = filter.trim().toLowerCase();
-  const html = MENU.map(c => {
-    const items = c.items.filter(it => !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
-    if (!items.length) return "";
-    return `<section id="cat-${c.id}" class="scroll-mt-16"><h2 class="text-lg font-black text-white mb-3 flex items-center gap-2"><span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>${c.title}</h2><div class="space-y-3">${items.map(it => `<div onclick="openProductModal(${it.id})" class="bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex gap-3.5 cursor-pointer transition"><div class="flex-1 flex flex-col justify-between"><div><h3 class="font-bold text-white text-sm sm:text-base">${it.name}</h3><p class="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${it.desc}</p></div><p class="text-amber-400 font-extrabold text-sm mt-2">${fmt(it.price)}</p></div><img src="${it.img}" alt="${it.name}" class="w-24 h-24 rounded-xl object-cover shrink-0 bg-zinc-800" /></div>`).join("")}</div></section>`;
-  }).join("");
-  document.getElementById("menu-container").innerHTML = html || `<p class="text-center text-sm text-zinc-400 py-10">Nenhum item encontrado.</p>`;
-}
-function handleSearch() { renderMenu(document.getElementById("search-input").value); }
-function findProduct(id) { for (const c of MENU) { const f = c.items.find(x => x.id === id); if (f) return f; } return null; }
-function openProductModal(id) {
-  currentProduct = findProduct(id); if (!currentProduct) return;
-  modalQty = 1; selectedAddons.clear(); selectedDoneness = DONENESS_OPTIONS[0];
-  document.getElementById("modal-img").src = currentProduct.img;
-  document.getElementById("modal-title").textContent = currentProduct.name;
-  document.getElementById("modal-desc").textContent = currentProduct.desc;
-  document.getElementById("modal-price").textContent = fmt(currentProduct.price);
-  document.getElementById("modal-obs").value = ""; document.getElementById("modal-qty").textContent = modalQty;
-  const dSec = document.getElementById("modal-doneness-section");
-  if (currentProduct.hasDoneness) { dSec.classList.remove("hidden"); renderDonenessOptions(); } else dSec.classList.add("hidden");
-  const aSec = document.getElementById("modal-addons-section"), aList = document.getElementById("modal-addons-list");
-  if (currentProduct.allowAddons) {
-    aSec.classList.remove("hidden");
-    aList.innerHTML = ADDONS.map(a => `<label class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl p-3 cursor-pointer"><div class="flex items-center gap-3"><input type="checkbox" onchange="toggleAddon('${a.id}')" class="w-4 h-4 accent-amber-500" /><span class="text-sm text-zinc-200">${a.name}</span></div><span class="text-xs font-bold text-amber-400">+ ${fmt(a.price)}</span></label>`).join("");
-  } else aSec.classList.add("hidden");
-  updateModalTotal(); document.getElementById("product-modal").classList.add("is-open");
-}
-function renderDonenessOptions() { document.getElementById("modal-doneness-list").innerHTML = DONENESS_OPTIONS.map(o => `<button type="button" onclick="selectDoneness('${o}')" class="choice-btn ${selectedDoneness === o ? "is-active" : ""}">${o}</button>`).join(""); }
-function selectDoneness(o) { selectedDoneness = o; renderDonenessOptions(); }
-function closeProductModal() { document.getElementById("product-modal").classList.remove("is-open"); }
-function toggleAddon(id) { selectedAddons.has(id) ? selectedAddons.delete(id) : selectedAddons.add(id); updateModalTotal(); }
-function changeModalQty(d) { modalQty = Math.max(1, modalQty + d); document.getElementById("modal-qty").textContent = modalQty; updateModalTotal(); }
-function updateModalTotal() {
-  if (!currentProduct) return;
-  let extra = 0; selectedAddons.forEach(id => { const a = ADDONS.find(x => x.id === id); if (a) extra += a.price; });
-  document.getElementById("modal-btn-total").textContent = fmt((currentProduct.price + extra) * modalQty);
-}
-function addToCart() {
-  const addonsObj = []; let extra = 0;
-  selectedAddons.forEach(id => { const a = ADDONS.find(x => x.id === id); if (a) { addonsObj.push(a); extra += a.price; } });
-  cart.push({ name: currentProduct.name, qty: modalQty, unitPrice: currentProduct.price + extra, doneness: currentProduct.hasDoneness ? selectedDoneness : null, addons: addonsObj, obs: document.getElementById("modal-obs").value.trim() });
-  closeProductModal(); updateCartBar();
-}
-function getTotals() {
-  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-  let discount = 0;
-  if (appliedCoupon && COUPONS[appliedCoupon]) {
-    const c = COUPONS[appliedCoupon];
-    discount = Math.min(c.type === "percent" ? subtotal * (c.value / 100) : c.value, subtotal);
-  }
-  const fee = deliveryType === "delivery" ? STORE.deliveryFee : 0;
-  return { subtotal, discount, fee, total: Math.max(0, subtotal - discount) + fee };
-}
-function applyCoupon() {
-  const code = document.getElementById("coupon-input").value.trim().toUpperCase(), msg = document.getElementById("coupon-msg");
-  msg.classList.remove("hidden");
-  if (!code) { appliedCoupon = null; msg.className = "text-xs text-zinc-400"; msg.textContent = "Digite um cupom."; }
-  else if (COUPONS[code]) { appliedCoupon = code; msg.className = "text-xs text-emerald-400 font-semibold"; msg.textContent = `Cupom ${code} aplicado (${COUPONS[code].label})`; }
-  else { appliedCoupon = null; msg.className = "text-xs text-rose-400 font-semibold"; msg.textContent = "Cupom inválido."; }
-  renderCartItems();
-}
-function updateCartBar() {
-  const bar = document.getElementById("cart-bar");
-  if (!cart.length) { bar.classList.add("hidden"); return; }
-  const { total } = getTotals();
-  document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
-  document.getElementById("cart-total-bar").textContent = fmt(total);
-  bar.classList.remove("hidden");
-}
-function openCartModal() { renderCartItems(); document.getElementById("cart-modal").classList.add("is-open"); }
-function closeCartModal() { document.getElementById("cart-modal").classList.remove("is-open"); }
-function renderCartItems() {
-  document.getElementById("cart-items-list").innerHTML = cart.map((it, idx) => `<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex justify-between gap-3"><div class="text-sm"><p class="font-bold text-white">${it.qty}x ${it.name}</p>${it.doneness ? `<p class="text-xs text-amber-400 mt-0.5">Ponto: ${it.doneness}</p>` : ""}${it.addons.length ? `<p class="text-xs text-zinc-400 mt-0.5">+ ${it.addons.map(a => a.name).join(", ")}</p>` : ""}${it.obs ? `<p class="text-xs text-zinc-300 mt-0.5 italic">"${it.obs}"</p>` : ""}<p class="text-xs font-bold text-zinc-200 mt-1">${fmt(it.unitPrice * it.qty)}</p></div><button type="button" onclick="removeCartItem(${idx})" class="text-xs text-rose-400 font-bold self-start px-2 py-1">Remover</button></div>`).join("");
-  const { subtotal, discount, fee, total } = getTotals();
-  document.getElementById("summary-subtotal").textContent = fmt(subtotal);
-  const dl = document.getElementById("discount-line");
   if (discount > 0 && appliedCoupon) { dl.classList.remove("hidden"); dl.classList.add("flex"); document.getElementById("summary-coupon").textContent = appliedCoupon; document.getElementById("summary-discount").textContent = `- ${fmt(discount)}`; }
   else { dl.classList.add("hidden"); dl.classList.remove("flex"); }
   document.getElementById("summary-fee").textContent = fee === 0 ? "Grátis" : fmt(fee);
@@ -345,237 +308,3 @@ function sendWhatsAppOrder() {
   window.open(whatsappUrl, "_blank");
 }
 initStore();
-function renderCategories() {
-  document.getElementById("category-tabs").innerHTML = MENU.map((c, i) => `<a href="#cat-${c.id}" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${i === 0 ? "bg-amber-500 text-black" : "bg-zinc-900 text-zinc-300 border border-zinc-800"}">${c.title}</a>`).join("");
-}
-function renderMenu(filter = "") {
-  const q = filter.trim().toLowerCase();
-  const html = MENU.map(c => {
-    const items = c.items.filter(it => !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
-    if (!items.length) return "";
-    return `<section id="cat-${c.id}" class="scroll-mt-16"><h2 class="text-lg font-black text-white mb-3 flex items-center gap-2"><span class="w-1.5 h-5 bg-amber-500 rounded-full"></span>${c.title}</h2><div class="space-y-3">${items.map(it => `<div onclick="openProductModal(${it.id})" class="bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex gap-3.5 cursor-pointer transition"><div class="flex-1 flex flex-col justify-between"><div><h3 class="font-bold text-white text-sm sm:text-base">${it.name}</h3><p class="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${it.desc}</p></div><p class="text-amber-400 font-extrabold text-sm mt-2">${fmt(it.price)}</p></div><img src="${it.img}" alt="${it.name}" class="w-24 h-24 rounded-xl object-cover shrink-0 bg-zinc-800" /></div>`).join("")}</div></section>`;
-  }).join("");
-  document.getElementById("menu-container").innerHTML = html || `<p class="text-center text-sm text-zinc-400 py-10">Nenhum item encontrado.</p>`;
-}
-function handleSearch() { renderMenu(document.getElementById("search-input").value); }
-function findProduct(id) { for (const c of MENU) { const f = c.items.find(x => x.id === id); if (f) return f; } return null; }
-function openProductModal(id) {
-  currentProduct = findProduct(id); if (!currentProduct) return;
-  modalQty = 1; selectedAddons.clear(); selectedDoneness = DONENESS_OPTIONS[0];
-  document.getElementById("modal-img").src = currentProduct.img;
-  document.getElementById("modal-title").textContent = currentProduct.name;
-  document.getElementById("modal-desc").textContent = currentProduct.desc;
-  document.getElementById("modal-price").textContent = fmt(currentProduct.price);
-  document.getElementById("modal-obs").value = ""; document.getElementById("modal-qty").textContent = modalQty;
-  const dSec = document.getElementById("modal-doneness-section");
-  if (currentProduct.hasDoneness) { dSec.classList.remove("hidden"); renderDonenessOptions(); } else dSec.classList.add("hidden");
-  const aSec = document.getElementById("modal-addons-section"), aList = document.getElementById("modal-addons-list");
-  if (currentProduct.allowAddons) {
-    aSec.classList.remove("hidden");
-    aList.innerHTML = ADDONS.map(a => `<label class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl p-3 cursor-pointer"><div class="flex items-center gap-3"><input type="checkbox" onchange="toggleAddon('${a.id}')" class="w-4 h-4 accent-amber-500" /><span class="text-sm text-zinc-200">${a.name}</span></div><span class="text-xs font-bold text-amber-400">+ ${fmt(a.price)}</span></label>`).join("");
-  } else aSec.classList.add("hidden");
-  updateModalTotal(); document.getElementById("product-modal").classList.add("is-open");
-}
-function renderDonenessOptions() { document.getElementById("modal-doneness-list").innerHTML = DONENESS_OPTIONS.map(o => `<button type="button" onclick="selectDoneness('${o}')" class="choice-btn ${selectedDoneness === o ? "is-active" : ""}">${o}</button>`).join(""); }
-function selectDoneness(o) { selectedDoneness = o; renderDonenessOptions(); }
-function closeProductModal() { document.getElementById("product-modal").classList.remove("is-open"); }
-function toggleAddon(id) { selectedAddons.has(id) ? selectedAddons.delete(id) : selectedAddons.add(id); updateModalTotal(); }
-function changeModalQty(d) { modalQty = Math.max(1, modalQty + d); document.getElementById("modal-qty").textContent = modalQty; updateModalTotal(); }
-function updateModalTotal() {
-  if (!currentProduct) return;
-  let extra = 0; selectedAddons.forEach(id => { const a = ADDONS.find(x => x.id === id); if (a) extra += a.price; });
-  document.getElementById("modal-btn-total").textContent = fmt((currentProduct.price + extra) * modalQty);
-}
-function addToCart() {
-  const addonsObj = []; let extra = 0;
-  selectedAddons.forEach(id => { const a = ADDONS.find(x => x.id === id); if (a) { addonsObj.push(a); extra += a.price; } });
-  cart.push({ name: currentProduct.name, qty: modalQty, unitPrice: currentProduct.price + extra, doneness: currentProduct.hasDoneness ? selectedDoneness : null, addons: addonsObj, obs: document.getElementById("modal-obs").value.trim() });
-  closeProductModal(); updateCartBar();
-}
-function getTotals() {
-  const subtotal = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-  let discount = 0;
-  if (appliedCoupon && COUPONS[appliedCoupon]) {
-    const c = COUPONS[appliedCoupon];
-    discount = Math.min(c.type === "percent" ? subtotal * (c.value / 100) : c.value, subtotal);
-  }
-  const fee = deliveryType === "delivery" ? STORE.deliveryFee : 0;
-  return { subtotal, discount, fee, total: Math.max(0, subtotal - discount) + fee };
-}
-function applyCoupon() {
-  const code = document.getElementById("coupon-input").value.trim().toUpperCase(), msg = document.getElementById("coupon-msg");
-  msg.classList.remove("hidden");
-  if (!code) { appliedCoupon = null; msg.className = "text-xs text-zinc-400"; msg.textContent = "Digite um cupom."; }
-  else if (COUPONS[code]) { appliedCoupon = code; msg.className = "text-xs text-emerald-400 font-semibold"; msg.textContent = `Cupom ${code} aplicado (${COUPONS[code].label})`; }
-  else { appliedCoupon = null; msg.className = "text-xs text-rose-400 font-semibold"; msg.textContent = "Cupom inválido."; }
-  renderCartItems();
-}
-function updateCartBar() {
-  const bar = document.getElementById("cart-bar");
-  if (!cart.length) { bar.classList.add("hidden"); return; }
-  const { total } = getTotals();
-  document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
-  document.getElementById("cart-total-bar").textContent = fmt(total);
-  bar.classList.remove("hidden");
-}
-function openCartModal() { renderCartItems(); document.getElementById("cart-modal").classList.add("is-open"); }
-function closeCartModal() { document.getElementById("cart-modal").classList.remove("is-open"); }
-function renderCartItems() {
-  document.getElementById("cart-items-list").innerHTML = cart.map((it, idx) => `<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex justify-between gap-3"><div class="text-sm"><p class="font-bold text-white">${it.qty}x ${it.name}</p>${it.doneness ? `<p class="text-xs text-amber-400 mt-0.5">Ponto: ${it.doneness}</p>` : ""}${it.addons.length ? `<p class="text-xs text-zinc-400 mt-0.5">+ ${it.addons.map(a => a.name).join(", ")}</p>` : ""}${it.obs ? `<p class="text-xs text-zinc-300 mt-0.5 italic">"${it.obs}"</p>` : ""}<p class="text-xs font-bold text-zinc-200 mt-1">${fmt(it.unitPrice * it.qty)}</p></div><button type="button" onclick="removeCartItem(${idx})" class="text-xs text-rose-400 font-bold self-start px-2 py-1">Remover</button></div>`).join("");
-  const { subtotal, discount, fee, total } = getTotals();
-  document.getElementById("summary-subtotal").textContent = fmt(subtotal);
-  const dl = document.getElementById("discount-line");
-  if (discount > 0 && appliedCoupon) { dl.classList.remove("hidden"); dl.classList.add("flex"); document.getElementById("summary-coupon").textContent = appliedCoupon; document.getElementById("summary-discount").textContent = `- ${fmt(discount)}`; }
-  else { dl.classList.add("hidden"); dl.classList.remove("flex"); }
-  document.getElementById("summary-fee").textContent = fee === 0 ? "Grátis" : fmt(fee);
-  document.getElementById("summary-total").textContent = fmt(total);
-  updateCartBar();
-}
-function removeCartItem(idx) { cart.splice(idx, 1); if (!cart.length) { updateCartBar(); closeCartModal(); } else renderCartItems(); }
-function setDeliveryType(type) {
-  deliveryType = type;
-  document.getElementById("btn-delivery").classList.toggle("is-active", type === "delivery");
-  document.getElementById("btn-pickup").classList.toggle("is-active", type === "pickup");
-  document.getElementById("address-fields").classList.toggle("hidden", type !== "delivery");
-  if (cart.length) renderCartItems();
-}
-function toggleChangeField() { document.getElementById("cust-change").classList.toggle("hidden", document.getElementById("cust-payment").value !== "Dinheiro"); }
-function sendWhatsAppOrder() {
-  const name = document.getElementById("cust-name").value.trim(), address = document.getElementById("cust-address").value.trim(), ref = document.getElementById("cust-ref").value.trim(), payment = document.getElementById("cust-payment").value, change = document.getElementById("cust-change").value.trim();
-  const { subtotal, discount, fee, total } = getTotals();
-  if (!name) return alert("Digite seu nome.");
-  if (deliveryType === "delivery" && !address) return alert("Digite seu endereço.");
-  if (subtotal < STORE.minOrder) return alert(`Pedido mínimo de ${fmt(STORE.minOrder)}.`);
-  const orderCode = `BRV-${Math.floor(1000 + Math.random() * 9000)}`;
-  let msg = `*NOVO PEDIDO - ${STORE.name.toUpperCase()}*\n*Código:* ${orderCode}\n\n*Cliente:* ${name}\n*Recebimento:* ${deliveryType === "delivery" ? "Entrega" : "Retirada no local"}\n`;
-  if (deliveryType === "delivery") { msg += `*Endereço:* ${address}\n`; if (ref) msg += `*Ref.:* ${ref}\n`; }
-  msg += `\n*ITENS:*\n`;
-  cart.forEach(it => {
-    msg += `- ${it.qty}x *${it.name}* (${fmt(it.unitPrice * it.qty)})\n`;
-    if (it.doneness) msg += `  Ponto: ${it.doneness}\n`;
-    if (it.addons.length) msg += `  Adicionais: ${it.addons.map(a => a.name).join(", ")}\n`;
-    if (it.obs) msg += `  Obs.: ${it.obs}\n`;
-  });
-  msg += `\n*Pagamento:* ${payment}${payment === "Dinheiro" && change ? ` (Troco para ${change})` : ""}\n*Subtotal:* ${fmt(subtotal)}`;
-  if (discount > 0 && appliedCoupon) msg += `\n*Cupom (${appliedCoupon}):* -${fmt(discount)}`;
-  msg += `\n*Entrega:* ${fee === 0 ? "Grátis" : fmt(fee)}\n*TOTAL:* *${fmt(total)}*`;
-  const whatsappUrl = `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(msg)}`;
-  const itemsSnapshot = cart.map(it => ({ ...it, addons: [...it.addons] }));
-  closeCartModal(); cart = []; appliedCoupon = null; updateCartBar();
-  if (payment === "Pix") {
-    saveTrackedOrder({ code: orderCode, customerName: name, deliveryType, address, ref, items: itemsSnapshot, total, stepIndex: 0, pixConfirmed: false, whatsappUrl, createdAt: Date.now() });
-    openPixTrackerModal();
-  }
-  window.open(whatsappUrl, "_blank");
-}
-initStore();
-
-(function enhanceCheckoutUI() {
-  if (document.getElementById("brava-checkout-polish-style")) return;
-
-  const style = document.createElement("style");
-  style.id = "brava-checkout-polish-style";
-  style.textContent = `
-    #payment-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 6px;
-    }
-    .payment-pill-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: #18181b;
-      border: 1px solid #27272a;
-      color: #e4e4e7;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: left;
-      transition: all 0.16s ease;
-      cursor: pointer;
-    }
-    .payment-pill-btn:hover {
-      border-color: #3f3f46;
-      background: #202024;
-    }
-    .payment-pill-btn.is-selected {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: #f59e0b;
-      color: #fbbf24;
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
-    }
-    .payment-pill-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #27272a;
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-    .payment-pill-btn.is-selected .payment-pill-icon {
-      background: #f59e0b;
-      color: #09090b;
-    }
-    #summary-box-polished {
-      background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(15, 15, 18, 0.98) 100%);
-      border: 1px solid #27272a;
-      border-radius: 18px;
-      padding: 16px;
-    }
-    #cart-modal .btn-whatsapp {
-      border-radius: 16px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.35);
-    }
-  `;
-  document.head.appendChild(style);
-
-  const selectEl = document.getElementById("cust-payment");
-  if (!selectEl || document.getElementById("payment-cards-grid")) return;
-
-  selectEl.classList.add("hidden");
-
-  const optionsMeta = [
-    { value: "Pix", label: "Pix", icon: "⚡" },
-    { value: "Cartao de Credito", label: "Crédito", icon: "💳" },
-    { value: "Cartao de Debito", label: "Débito", icon: "🏧" },
-    { value: "Dinheiro", label: "Dinheiro", icon: "💵" }
-  ];
-
-  const grid = document.createElement("div");
-  grid.id = "payment-cards-grid";
-  grid.innerHTML = optionsMeta.map(opt => `
-    <button type="button" data-pay="${opt.value}" class="payment-pill-btn${selectEl.value === opt.value ? " is-selected" : ""}">
-      <span class="payment-pill-icon">${opt.icon}</span>
-      <span>${opt.label}</span>
-    </button>
-  `).join("");
-
-  grid.addEventListener("click", (ev) => {
-    const btn = ev.target.closest(".payment-pill-btn");
-    if (!btn) return;
-    const val = btn.getAttribute("data-pay");
-    selectEl.value = val;
-    grid.querySelectorAll(".payment-pill-btn").forEach(b => {
-      b.classList.toggle("is-selected", b.getAttribute("data-pay") === val);
-    });
-    if (typeof toggleChangeField === "function") toggleChangeField();
-  });
-
-  selectEl.insertAdjacentElement("afterend", grid);
-
-  const cartModalBody = document.querySelector("#cart-modal .modal-body");
-  if (cartModalBody) {
-    const boxes = cartModalBody.querySelectorAll(".bg-zinc-900.border.border-zinc-800.rounded-xl.p-4");
-    const summaryBox = boxes[boxes.length - 1];
-    if (summaryBox) summaryBox.id = "summary-box-polished";
-  }
-})();
