@@ -308,3 +308,30 @@ function sendWhatsAppOrder() {
   window.open(whatsappUrl, "_blank");
 }
 initStore();
+
+(function safeInitPatch() {
+  const _origInit = typeof initStore === "function" ? initStore : null;
+  if (!_origInit) return;
+  window.initStore = function safeInitStore() {
+    try { ensurePixTrackerUI(); } catch (e) { console.warn("Pix UI:", e); }
+    try { enhanceCheckoutUI(); } catch (e) { console.warn("Checkout UI:", e); }
+    try {
+      const elName = document.getElementById("store-name");
+      if (elName) elName.textContent = STORE.name;
+      const elFee = document.getElementById("info-fee");
+      if (elFee) elFee.textContent = fmt(STORE.deliveryFee);
+      const elMin = document.getElementById("info-min");
+      if (elMin) elMin.textContent = fmt(STORE.minOrder);
+      const st = document.getElementById("store-status");
+      if (st) {
+        st.className = STORE.isOpen ? "inline-flex items-center gap-1 font-semibold text-emerald-400" : "inline-flex items-center gap-1 font-semibold text-rose-400";
+        st.innerHTML = `<span class="w-2 h-2 rounded-full ${STORE.isOpen ? "bg-emerald-400" : "bg-rose-400"}"></span> ${STORE.isOpen ? "Aberto agora" : "Fechado"}`;
+      }
+    } catch (e) { console.warn("Store header:", e); }
+    try { renderCategories(); } catch (e) { console.warn("Categories:", e); }
+    try { renderMenu(); } catch (e) { console.warn("Menu:", e); }
+    try { setDeliveryType("delivery"); } catch (e) { console.warn("Delivery:", e); }
+    try { loadTrackedOrder(); } catch (e) { console.warn("Tracker:", e); }
+  };
+  safeInitStore();
+})();
